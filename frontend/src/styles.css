@@ -837,25 +837,27 @@ select {
 
 .popper-left {
   left: 18px;
-  transform: rotate(15deg);
+  --popper-flip: 1;
+  --popper-rot: 15deg;
 }
 
 .popper-right {
   right: 18px;
-  transform: scaleX(-1) rotate(15deg);
+  --popper-flip: -1;
+  --popper-rot: 15deg;
 }
 
 @keyframes popperBounce {
   0% {
-    transform: translateY(30px) scale(0.6);
+    transform: scaleX(var(--popper-flip)) rotate(var(--popper-rot)) translateY(30px) scale(0.6);
     opacity: 0;
   }
   50% {
-    transform: translateY(-10px) scale(1.2);
+    transform: scaleX(var(--popper-flip)) rotate(var(--popper-rot)) translateY(-10px) scale(1.2);
     opacity: 1;
   }
   100% {
-    transform: translateY(0) scale(1);
+    transform: scaleX(var(--popper-flip)) rotate(var(--popper-rot)) translateY(0) scale(1);
     opacity: 1;
   }
 }
@@ -867,7 +869,7 @@ select {
   height: 14px;
   border: 1px solid #140826;
   opacity: 0;
-  animation: confettiBurst 2.4s cubic-bezier(0.18, 0.72, 0.3, 1) infinite;
+  animation: confettiBurst 2.4s cubic-bezier(0.18, 0.72, 0.3, 1) 2 forwards;
 }
 
 .confetti-piece.from-left {
