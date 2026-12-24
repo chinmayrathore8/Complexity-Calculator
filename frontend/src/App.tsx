@@ -81,6 +81,13 @@ function isComplexityGreaterThanN2(complexity: string): boolean {
   return false
 }
 
+function isComplexityO1(complexity: string): boolean {
+  const normalized = complexity.toLowerCase().replace(/\s+/g, '')
+  return normalized === 'o(1)'
+}
+
+const CONFETTI_COLORS = ['#ff14c8', '#ffa200', '#1ad1c7', '#4d47ff', '#33ff77', '#ffeb3b']
+
 export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
   const [code, setCode] = useState<string>(SAMPLE_SNIPPETS.python)
@@ -97,6 +104,8 @@ export default function App() {
   const [copied, setCopied] = useState(false)
   const [warningModal, setWarningModal] = useState<string | null>(null)
   const [warningMinimized, setWarningMinimized] = useState(false)
+  const [celebrationOpen, setCelebrationOpen] = useState(false)
+  const [celebrationMinimized, setCelebrationMinimized] = useState(false)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -122,6 +131,9 @@ export default function App() {
       if (isComplexityGreaterThanN2(result.time_complexity)) {
         setWarningModal(result.time_complexity)
         setWarningMinimized(false)
+      } else if (isComplexityO1(result.time_complexity)) {
+        setCelebrationOpen(true)
+        setCelebrationMinimized(false)
       }
     } catch (err) {
       setErrorDet(err instanceof Error ? err.message : 'Analysis failed.')
@@ -140,6 +152,9 @@ export default function App() {
       if (isComplexityGreaterThanN2(result.time_complexity)) {
         setWarningModal(result.time_complexity)
         setWarningMinimized(false)
+      } else if (isComplexityO1(result.time_complexity)) {
+        setCelebrationOpen(true)
+        setCelebrationMinimized(false)
       }
     } catch (err) {
       setErrorAi(err instanceof Error ? err.message : 'AI review failed.')
@@ -599,6 +614,122 @@ export default function App() {
               setWarningMinimized(false)
             }}
             aria-label="Close warning dialog"
+            title="Close"
+          >
+            ×
+          </button>
+        </div>
+      )}
+      {celebrationOpen && !celebrationMinimized && (
+        <>
+          <div className="confetti-layer" aria-hidden="true">
+            <span className="popper popper-left">🎉</span>
+            <span className="popper popper-right">🎉</span>
+            {Array.from({ length: 28 }).map((_, i) => {
+              const fromLeft = i % 2 === 0
+              const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length]
+              const delay = ((i * 0.08) % 0.9).toFixed(2)
+              const drift = fromLeft ? 180 + (i % 7) * 55 : -(180 + (i % 7) * 55)
+              const drop = 160 + (i % 6) * 70
+              const rot = (i % 2 === 0 ? 1 : -1) * (240 + (i % 5) * 90)
+              return (
+                <span
+                  key={i}
+                  className={`confetti-piece ${fromLeft ? 'from-left' : 'from-right'}`}
+                  style={
+                    {
+                      backgroundColor: color,
+                      animationDelay: `${delay}s`,
+                      '--tx': `${drift}px`,
+                      '--ty': `${drop}px`,
+                      '--rot': `${rot}deg`,
+                    } as React.CSSProperties
+                  }
+                />
+              )
+            })}
+          </div>
+
+          <div
+            className="modal-backdrop celebration-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="celebration-dialog-title"
+            onClick={() => {
+              setCelebrationOpen(false)
+              setCelebrationMinimized(false)
+            }}
+          >
+            <div className="modal-window celebration-window" onClick={(e) => e.stopPropagation()}>
+              <div className="panel-header titlebar-teal">
+                <span id="celebration-dialog-title">🎉 O(1) Celebration!</span>
+                <span className="win-controls">
+                  <button
+                    type="button"
+                    className="win-dot"
+                    onClick={() => setCelebrationMinimized(true)}
+                    aria-label="Minimize celebration dialog"
+                    title="Minimize"
+                  >
+                    _
+                  </button>
+                  <button
+                    type="button"
+                    className="win-dot close"
+                    onClick={() => {
+                      setCelebrationOpen(false)
+                      setCelebrationMinimized(false)
+                    }}
+                    aria-label="Close celebration dialog"
+                    title="Close"
+                  >
+                    ×
+                  </button>
+                </span>
+              </div>
+              <div className="celebration-body">
+                <img
+                  src="/o1-celebration.png"
+                  alt="O(1) celebration"
+                  className="celebration-image"
+                />
+                <p className="modal-message">O(1) Constant Time! Awesome!</p>
+              </div>
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setCelebrationOpen(false)
+                    setCelebrationMinimized(false)
+                  }}
+                >
+                  Nice!
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {celebrationOpen && celebrationMinimized && (
+        <div className="modal-minimized">
+          <button
+            type="button"
+            className="modal-minimized-restore"
+            onClick={() => setCelebrationMinimized(false)}
+            title="Restore celebration dialog"
+          >
+            <span>🎉 O(1) Celebration</span>
+          </button>
+          <button
+            type="button"
+            className="win-dot close"
+            onClick={() => {
+              setCelebrationOpen(false)
+              setCelebrationMinimized(false)
+            }}
+            aria-label="Close celebration dialog"
             title="Close"
           >
             ×

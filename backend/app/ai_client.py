@@ -66,7 +66,7 @@ async def analyze_with_ai(code: str, language: str) -> AIReviewResponse:
                     )
                 base_url = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
                 model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
-                resp = await client.post(
+                resp = await client.post( 
                     f"{base_url}/chat/completions",
                     headers={"Authorization": f"Bearer {api_key}"},
                     json={
